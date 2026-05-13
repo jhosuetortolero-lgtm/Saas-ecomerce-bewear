@@ -5,10 +5,32 @@ import CategorySelector from "@/components/common/category-selector";
 import Footer from "@/components/common/footer";
 import { Header } from "@/components/common/header";
 import ProductList from "@/components/common/product-list";
-import { db } from "@/db";
+import { db, hasDatabaseUrl } from "@/db";
 import { productTable } from "@/db/schema";
 
 const Home = async () => {
+  if (!hasDatabaseUrl) {
+    return (
+      <>
+        <Header />
+        <main className="space-y-6 px-5 py-10">
+          <div className="rounded-3xl border border-dashed p-6">
+            <h1 className="text-2xl font-semibold">Banco nao configurado</h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Preencha o arquivo .env.local com a DATABASE_URL para carregar os
+              produtos da aula-05.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              O arquivo ja foi criado na raiz do projeto com os campos
+              necessarios.
+            </p>
+          </div>
+          <Footer />
+        </main>
+      </>
+    );
+  }
+
   const products = await db.query.productTable.findMany({
     with: {
       variants: true,
