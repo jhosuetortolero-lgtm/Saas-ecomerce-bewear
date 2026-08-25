@@ -3,443 +3,758 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BEWEAR — E-commerce full stack com Next.js 15</title>
-<meta name="description" content="Loja de moda full stack: catálogo com variantes, carrinho, endereços de entrega, checkout com Stripe e histórico de pedidos. Next.js 15, Drizzle ORM, Better Auth e Tailwind.">
-<meta property="og:title" content="BEWEAR — E-commerce full stack com Next.js 15">
-<meta property="og:description" content="Catálogo, carrinho, checkout com Stripe e pedidos. Next.js 15, Drizzle ORM, Better Auth e Tailwind CSS.">
+<title>BEWEAR — Leve uma vida com estilo</title>
+<meta name="description" content="BEWEAR: e-commerce de moda full stack com Next.js 15, Drizzle ORM, Better Auth e Stripe. Demonstração navegável da loja.">
+<meta property="og:title" content="BEWEAR — Leve uma vida com estilo">
+<meta property="og:description" content="E-commerce de moda full stack com Next.js 15, Drizzle ORM, Better Auth e Stripe.">
 <meta property="og:type" content="website">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
+  /* ---- tokens copiados de src/app/globals.css ---- */
   :root {
-    --violet: #8b3dff;
-    --violet-deep: #6d21e0;
-    --violet-soft: #f4efff;
-    --ink: #0e0e13;
-    --body: #4b4b57;
-    --muted: #7a7a88;
-    --bg: #ffffff;
-    --surface: #fbfaff;
-    --line: #e9e6f2;
-    --radius: 20px;
-    --shadow: 0 1px 2px rgba(14,14,19,.04), 0 12px 32px -12px rgba(14,14,19,.12);
-    --max: 1120px;
+    --radius: 0.65rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.141 0.005 285.823);
+    --card: oklch(1 0 0);
+    --primary: oklch(0.606 0.25 292.717);
+    --primary-foreground: oklch(0.969 0.016 293.756);
+    --secondary: oklch(0.967 0.001 286.375);
+    --muted: oklch(0.967 0.001 286.375);
+    --muted-foreground: oklch(0.552 0.016 285.938);
+    --accent: oklch(0.967 0.001 286.375);
+    --accent-foreground: oklch(0.21 0.006 285.885);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.92 0.004 286.32);
+    --category-bg: #f4efff;
+    --shell: 1120px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --violet: #a476ff;
-      --violet-deep: #8b3dff;
-      --violet-soft: #1b1526;
-      --ink: #f6f5fa;
-      --body: #b6b4c4;
-      --muted: #8d8b9d;
-      --bg: #0b0a0f;
-      --surface: #121119;
-      --line: #262432;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
-    }
-  }
-  html { scroll-behavior: smooth; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--body);
+    background: var(--background);
+    color: var(--foreground);
     font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.025em; }
-  p { margin: 0; }
-  a { color: inherit; }
-  code, pre { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-  code { font-size: .92em; }
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3, p { margin: 0; }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
 
-  header.nav {
-    position: sticky; top: 0; z-index: 50;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
+  .px5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .shell { max-width: var(--shell); margin: 0 auto; }
+  .muted { color: var(--muted-foreground); }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---- faixa de demo ---- */
+  .ribbon {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    flex-wrap: wrap;
+    background: var(--foreground); color: #fff;
+    font-size: 12.5px; font-weight: 500;
+    padding: 9px 20px; text-align: center;
   }
-  .nav-in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand img { height: 20px; width: auto; }
-  @media (prefers-color-scheme: dark) { .brand img { filter: invert(1); } }
-  .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 500; }
-  .nav-links a { text-decoration: none; color: var(--body); transition: color .15s; }
-  .nav-links a:hover { color: var(--violet); }
-  @media (max-width: 760px) { .nav-links { display: none; } }
+  .ribbon a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .ribbon a:hover { opacity: .8; }
+  .ribbon .dot { opacity: .45; }
 
+  /* ---- botões (shadcn/ui) ---- */
   .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 11px 20px; border-radius: 999px;
-    font-size: 14px; font-weight: 600; text-decoration: none;
-    border: 1px solid transparent; cursor: pointer;
-    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-    white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    white-space: nowrap; border-radius: calc(var(--radius) - 2px);
+    font-size: .875rem; font-weight: 600; line-height: 1.25rem;
+    transition: all .15s ease; cursor: pointer;
+    border: 1px solid transparent; background: none;
+    height: 2.25rem; padding: 0 1rem;
   }
-  .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 8px 20px -8px var(--violet); }
-  .btn-primary:hover { background: var(--violet-deep); transform: translateY(-1px); }
-  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-  .btn-ghost:hover { background: var(--surface); border-color: var(--violet); color: var(--violet); }
-  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+  .btn-default { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .btn-default:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); }
+  .btn-outline { border-color: var(--border); background: var(--background); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .btn-outline:hover { background: var(--accent); color: var(--accent-foreground); }
+  .btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+  .btn-icon { width: 2.25rem; height: 2.25rem; padding: 0; }
+  .btn-lg { height: 2.5rem; padding: 0 1.5rem; }
+  .btn-round { border-radius: 9999px; }
+  .btn-white { background: #fff; border-radius: 9999px; font-size: .75rem; font-weight: 600; }
+  .btn-white:hover { background: #fff; opacity: .82; }
 
-  .hero { position: relative; padding: 88px 0 64px; overflow: hidden; }
-  .hero::before {
-    content: ""; position: absolute; inset: -20% 0 auto 50%;
-    width: 900px; height: 640px; transform: translateX(-50%);
-    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--violet) 20%, transparent), transparent 62%);
-    filter: blur(40px); pointer-events: none; z-index: 0;
+  /* ---- header ---- */
+  .site-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem; max-width: var(--shell); margin: 0 auto;
   }
-  .hero .wrap { position: relative; z-index: 1; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: var(--violet-soft); color: var(--violet-deep);
-    border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
-    padding: 6px 14px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
-  }
-  @media (prefers-color-scheme: dark) { .eyebrow { color: var(--violet); } }
-  .hero h1 {
-    font-size: clamp(40px, 7vw, 68px); font-weight: 800;
-    margin: 22px 0 0; max-width: 15ch;
-  }
-  .hero h1 em { font-style: normal; color: var(--violet); }
-  .lead { font-size: clamp(16.5px, 2vw, 19px); margin-top: 20px; max-width: 56ch; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; }
-  .chip {
-    font-size: 12.5px; font-weight: 500; color: var(--body);
-    background: var(--surface); border: 1px solid var(--line);
-    padding: 6px 13px; border-radius: 999px;
-  }
+  .site-header .logo { height: 26px; width: auto; }
+  .header-actions { display: flex; align-items: center; gap: .75rem; }
 
-  .showcase { padding: 24px 0 8px; }
-  .rail-outer { max-width: var(--max); margin: 0 auto; }
-  .rail { display: flex; gap: 16px; overflow-x: auto; padding: 8px 24px 20px; scrollbar-width: none; }
+  /* ---- home ---- */
+  .stack6 > * + * { margin-top: 1.5rem; }
+  .banner { width: 100%; height: auto; border-radius: 1.25rem; }
+
+  .list-title { padding: 0 1.25rem; font-weight: 600; font-size: 1rem; }
+  .rail {
+    display: flex; width: 100%; gap: 1rem;
+    overflow-x: auto; padding: 0 1.25rem 4px;
+    scrollbar-width: none;
+  }
   .rail::-webkit-scrollbar { display: none; }
-  .shot {
-    flex: 0 0 auto; width: 190px; aspect-ratio: 1;
-    border-radius: 24px; overflow: hidden;
-    background: var(--surface); border: 1px solid var(--line);
+
+  .product { display: flex; flex-direction: column; gap: 1rem; flex: 0 0 auto; width: 200px; }
+  .product .thumb {
+    width: 100%; aspect-ratio: 1; object-fit: cover;
+    border-radius: 1.5rem; background: var(--muted);
   }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product .meta { display: flex; flex-direction: column; gap: .25rem; max-width: 200px; }
+  .product .p-name { font-size: .875rem; font-weight: 500; }
+  .product .p-desc { font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
+  .product .p-price { font-size: .875rem; font-weight: 600; }
+  .product:hover .thumb { opacity: .9; }
 
-  section { padding: 84px 0; }
-  .sec-head { max-width: 62ch; margin-bottom: 44px; }
-  .sec-tag { font-size: 13px; font-weight: 600; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; }
-  .sec-head h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; margin-top: 12px; }
-  .sec-head p { margin-top: 14px; font-size: 17px; }
+  .categories { border-radius: 1.5rem; background: var(--category-bg); padding: 1.5rem; }
+  .categories .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+  @media (min-width: 700px) { .categories .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) { .categories .grid { grid-template-columns: repeat(6, 1fr); } }
+  .categories .btn-white { height: 2.25rem; width: 100%; }
 
-  .alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  /* ---- grade de categoria ---- */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  @media (min-width: 700px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .cat-grid .product { width: auto; }
+  .cat-grid .product .meta { max-width: 100%; }
+  .cat-title { font-size: 1.25rem; font-weight: 600; }
 
-  .grid { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  /* ---- página do produto ---- */
+  .hero-img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--muted); }
+  @media (min-width: 760px) {
+    .product-page { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .product-page .hero-img { border-radius: 1.5rem; }
+  }
+  .variants { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .variants a { border-radius: .75rem; border: 2px solid transparent; display: block; }
+  .variants a.on { border-color: var(--primary); }
+  .variants img { width: 68px; height: 68px; object-fit: cover; border-radius: .75rem; background: var(--muted); }
+  .p-title { font-size: 1.125rem; font-weight: 600; }
+  .p-variant { font-size: .875rem; color: var(--muted-foreground); }
+  .p-big-price { font-size: 1.125rem; font-weight: 600; }
+  .qty-label { font-weight: 500; }
+  .qty-block { display: flex; flex-direction: column; gap: 1rem; }
+  .stepper {
+    display: flex; width: 100px; align-items: center; justify-content: space-between;
+    border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .stepper .btn-icon { width: 2rem; height: 2rem; }
+  .actions { display: flex; flex-direction: column; gap: 1rem; }
+  .p-description { line-height: 1.6; font-size: .95rem; }
 
+  /* ---- autenticação ---- */
+  .tabs-list {
+    display: inline-flex; gap: 4px; background: var(--muted);
+    padding: 3px; border-radius: var(--radius);
+  }
+  .tabs-list button {
+    border: 0; background: transparent; border-radius: calc(var(--radius) - 3px);
+    padding: 6px 14px; font-size: .875rem; font-weight: 500; cursor: pointer;
+    color: var(--muted-foreground);
+  }
+  .tabs-list button[aria-selected="true"] {
+    background: var(--background); color: var(--foreground);
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
   .card {
-    background: var(--bg); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 26px;
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    border: 1px solid var(--border); border-radius: 1rem; background: var(--card);
+    padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;
+    max-width: 460px;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--violet) 32%, var(--line)); }
-  .card .ico {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: var(--violet-soft); color: var(--violet-deep);
-    display: grid; place-items: center; margin-bottom: 18px;
+  .card h2 { font-size: 1.05rem; font-weight: 600; }
+  .card .sub { font-size: .875rem; color: var(--muted-foreground); margin-top: .25rem; }
+  .field { display: flex; flex-direction: column; gap: .45rem; }
+  .field label { font-size: .875rem; font-weight: 500; }
+  .field input {
+    height: 2.25rem; border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--border); background: transparent;
+    padding: 0 .75rem; font-size: .875rem; font-family: inherit; width: 100%;
   }
-  @media (prefers-color-scheme: dark) { .card .ico { color: var(--violet); } }
-  .card h3 { font-size: 17px; font-weight: 650; margin-bottom: 8px; }
-  .card p { font-size: 14.5px; }
+  .field input:focus { outline: 2px solid color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: 0; border-color: var(--primary); }
 
-  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  @media (max-width: 860px) { .flow { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
-  .step {
-    background: var(--bg); border: 1px solid var(--line);
-    border-radius: 16px; padding: 22px 20px;
-  }
-  .step .n {
-    font-family: "Geist Mono", monospace; font-size: 12px; font-weight: 500;
-    color: var(--violet); letter-spacing: .08em;
-  }
-  .step h3 { font-size: 15.5px; font-weight: 650; margin: 10px 0 6px; }
-  .step p { font-size: 13.5px; color: var(--muted); }
+  /* ---- rodapé do app ---- */
+  .site-footer { background: var(--accent); width: 100%; padding: 2rem; margin-top: 1.5rem; }
+  .site-footer .inner { max-width: var(--shell); margin: 0 auto; }
+  .site-footer p { font-size: .75rem; font-weight: 500; }
 
-  .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
-  @media (max-width: 720px) { .stack { grid-template-columns: 1fr; } }
-  .stack .row {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-    padding: 15px 0; border-bottom: 1px solid var(--line);
+  /* ---- sheets ---- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 60;
   }
-  .stack .row b { color: var(--ink); font-weight: 600; font-size: 15px; }
-  .stack .row span { font-size: 13.5px; color: var(--muted); text-align: right; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 88vw);
+    background: var(--background); z-index: 70;
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.32,.72,0,1);
+    box-shadow: -8px 0 40px rgba(0,0,0,.1);
+  }
+  .sheet.open { transform: translateX(0); }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 1.25rem 1rem;
+  }
+  .sheet-head h2 { font-size: .95rem; font-weight: 600; }
+  .sheet-close {
+    border: 0; background: transparent; cursor: pointer; opacity: .6;
+    border-radius: 4px; padding: 2px; display: grid; place-items: center;
+  }
+  .sheet-close:hover { opacity: 1; }
+  .sheet-body { flex: 1; overflow-y: auto; padding: 0 1.25rem; }
+  .sheet-foot { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
 
-  .code-wrap { position: relative; }
-  pre {
-    margin: 0; background: #0e0e13; color: #e7e5ef;
-    border: 1px solid #22212c; border-radius: 16px;
-    padding: 24px; overflow-x: auto; font-size: 13.5px; line-height: 1.85;
+  .cart-empty { padding: 2.5rem 0; text-align: center; font-size: .875rem; color: var(--muted-foreground); }
+  .cart-items { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 1rem; }
+  .cart-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .cart-item .left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+  .cart-item img { width: 78px; height: 78px; object-fit: cover; border-radius: .5rem; background: var(--muted); flex-shrink: 0; }
+  .cart-item .info { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+  .cart-item .ci-name { font-size: .875rem; font-weight: 600; }
+  .cart-item .ci-variant { font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
+  .cart-item .mini-stepper {
+    display: flex; width: 100px; align-items: center; justify-content: space-between;
+    border-radius: var(--radius); border: 1px solid var(--border); padding: 4px;
   }
-  pre .c { color: #7f7c93; }
-  pre .p { color: #b98cff; }
-  .copy {
-    position: absolute; top: 14px; right: 14px;
-    background: #22212c; color: #cfccdd; border: 1px solid #33313f;
-    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 500;
-    cursor: pointer; font-family: inherit; transition: background .15s;
+  .cart-item .mini-stepper button {
+    width: 1rem; height: 1rem; border: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center; border-radius: 3px;
   }
-  .copy:hover { background: #33313f; }
+  .cart-item .mini-stepper button:hover { background: var(--accent); }
+  .cart-item .mini-stepper svg { width: 12px; height: 12px; }
+  .cart-item .qty { font-size: .75rem; font-weight: 500; }
+  .cart-item .right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: .5rem; }
+  .cart-item .ci-price { font-size: .875rem; font-weight: 700; }
+  .sep { height: 1px; background: var(--border); width: 100%; }
+  .totals-row { display: flex; align-items: center; justify-content: space-between; font-size: .75rem; font-weight: 500; }
 
-  .note {
-    display: flex; gap: 14px; align-items: flex-start;
-    background: var(--violet-soft); border: 1px solid color-mix(in srgb, var(--violet) 20%, transparent);
-    border-radius: 16px; padding: 18px 20px; margin-top: 24px; font-size: 14.5px;
-  }
-  .note b { color: var(--ink); }
+  .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .menu-row h2 { font-size: .95rem; font-weight: 600; }
 
-  footer {
-    border-top: 1px solid var(--line); padding: 48px 0 56px;
-    display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
+  /* ---- toasts ---- */
+  .toasts {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 90; display: flex; flex-direction: column; gap: 8px;
+    width: min(356px, calc(100vw - 32px));
   }
-  footer p { font-size: 13.5px; color: var(--muted); }
-  footer a.gh { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink); }
-  footer a.gh:hover { color: var(--violet); }
-  .disclaimer { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .toast {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--background); border: 1px solid var(--border);
+    border-radius: .75rem; padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.09);
+    font-size: .8125rem; font-weight: 500;
+    animation: toast-in .22s ease both;
+  }
+  .toast svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
+  .toast.out { animation: toast-out .2s ease both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.97); } }
+
+  .cart-count {
+    position: absolute; top: -5px; right: -5px;
+    min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--primary); color: var(--primary-foreground);
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+  .cart-wrap { position: relative; }
+
+  /* ---- sobre o projeto ---- */
+  .about { background: var(--foreground); color: #fff; padding: 72px 0 64px; }
+  .about .inner { max-width: var(--shell); margin: 0 auto; padding: 0 1.25rem; }
+  .about h2 { font-size: clamp(24px, 3.5vw, 32px); font-weight: 700; letter-spacing: -.02em; }
+  .about p.intro { margin-top: 14px; max-width: 62ch; font-size: 15.5px; line-height: 1.7; color: rgba(255,255,255,.72); }
+  .about-cols { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; margin-top: 40px; align-items: start; }
+  @media (max-width: 860px) { .about-cols { grid-template-columns: 1fr; gap: 32px; } }
+  .about h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); font-weight: 600; }
+  .about .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .about .chip {
+    font-size: 12.5px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  }
+  .about pre {
+    margin: 14px 0 0; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px; padding: 18px 20px; overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; line-height: 1.9; color: rgba(255,255,255,.85);
+  }
+  .about pre .c { color: rgba(255,255,255,.42); }
+  .about .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .about .btn-light { background: #fff; color: var(--foreground); border-radius: 999px; height: 2.5rem; padding: 0 1.4rem; }
+  .about .btn-light:hover { opacity: .88; background: #fff; }
+  .about .btn-outline-light { border-color: rgba(255,255,255,.25); color: #fff; background: transparent; border-radius: 999px; height: 2.5rem; padding: 0 1.4rem; box-shadow: none; }
+  .about .btn-outline-light:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .about .fine { margin-top: 40px; font-size: 12px; color: rgba(255,255,255,.4); }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top"><img src="logo.svg" alt="BEWEAR"></a>
-    <nav class="nav-links">
-      <a href="#funcionalidades">Funcionalidades</a>
-      <a href="#fluxo">Fluxo</a>
-      <a href="#stack">Stack</a>
-      <a href="#rodar">Como rodar</a>
-    </nav>
-    <a class="btn btn-primary btn-sm" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
-      GitHub
-    </a>
+<div class="ribbon">
+  <span>Demonstração navegável da interface — sem servidor, banco ou pagamento reais.</span>
+  <span class="dot">•</span>
+  <a href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+    Ver o código
+  </a>
+</div>
+
+<header class="site-header">
+  <a href="#/" aria-label="BEWEAR"><img class="logo" src="logo.svg" alt="BEWEAR"></a>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-icon" id="menuBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 6h16M4 18h16"/></svg>
+    </button>
+    <div class="cart-wrap">
+      <button class="btn btn-outline btn-icon" id="cartBtn" aria-label="Carrinho">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>
+      </button>
+      <span class="cart-count" id="cartCount" hidden>0</span>
+    </div>
   </div>
 </header>
 
-<main id="top">
+<main id="view"></main>
 
-  <div class="hero">
-    <div class="wrap">
-      <span class="eyebrow">Projeto de estudo · Bootcamp full stack</span>
-      <h1>Leve uma vida com <em>estilo</em>.</h1>
-      <p class="lead">
-        BEWEAR é uma loja de moda completa — do catálogo com variantes de cor até o
-        pagamento confirmado por webhook. Construída com o App Router do Next.js 15,
-        Server Actions e PostgreSQL.
-      </p>
-      <div class="cta">
-        <a class="btn btn-primary" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">Ver o código</a>
-        <a class="btn btn-ghost" href="#rodar">Rodar localmente</a>
-      </div>
-      <div class="chips">
-        <span class="chip">Next.js 15</span>
-        <span class="chip">React 19</span>
-        <span class="chip">TypeScript</span>
-        <span class="chip">Drizzle ORM</span>
-        <span class="chip">PostgreSQL</span>
-        <span class="chip">Better Auth</span>
-        <span class="chip">Stripe</span>
-        <span class="chip">TanStack Query</span>
-        <span class="chip">Tailwind CSS 4</span>
-        <span class="chip">shadcn/ui</span>
-      </div>
-    </div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>© 2025 Copyright BEWEAR</p>
+    <p class="muted">Todos os direitos reservados.</p>
   </div>
+</footer>
 
-  <div class="showcase">
-    <div class="rail-outer">
-      <div class="rail">
-        <div class="shot"><img loading="lazy" alt="Tênis" src="https://d4lgxe9bm8juw.cloudfront.net/products/Te%CC%82nis/1/85dc96b6_1cef_43ec_8cef_40e3938ac7cf.jpg"></div>
-        <div class="shot"><img loading="lazy" alt="Jaqueta" src="https://d4lgxe9bm8juw.cloudfront.net/products/Jaquetas+%26+Moletons/1/4e134ee9_ce18_4b32_a4ad_aa55026a38f9.jpg"></div>
-        <div class="shot"><img loading="lazy" alt="Camiseta" src="https://d4lgxe9bm8juw.cloudfront.net/products/Camisetas/1/a8a08dfb_a495_4c1b_9873_aa504cfe2fd7.webp"></div>
-        <div class="shot"><img loading="lazy" alt="Calça" src="https://d4lgxe9bm8juw.cloudfront.net/products/Calc%CC%A7as/2/e5b271dd_1696_4ff0_8cc9_649b45ef2c88.jpg"></div>
-        <div class="shot"><img loading="lazy" alt="Bermuda" src="https://d4lgxe9bm8juw.cloudfront.net/products/Bermuda+%26+Shorts/4/7a8d5bd9_0de8_4247_9374_aadce84042ea.jpg"></div>
-        <div class="shot"><img loading="lazy" alt="Tênis" src="https://d4lgxe9bm8juw.cloudfront.net/products/Te%CC%82nis/4/4bc9c840_d8af_411a_9b72_a3f51f6dd3da.jpg"></div>
-        <div class="shot"><img loading="lazy" alt="Acessório" src="https://d4lgxe9bm8juw.cloudfront.net/products/Acesso%CC%81rios/1/78f9fa3b_c793_472a_b183_e32495033da2.jpg"></div>
-      </div>
-    </div>
-  </div>
-
-  <section id="funcionalidades" class="alt">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-tag">Funcionalidades</div>
-        <h2>Uma loja de ponta a ponta</h2>
-        <p>Cada etapa da jornada de compra está implementada — e o estado do carrinho
-           permanece sincronizado entre servidor e cliente o tempo todo.</p>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
-          <h3>Catálogo com variantes</h3>
-          <p>Produtos organizados por categoria, cada um com múltiplas variantes de cor
-             e troca instantânea na página do produto.</p>
-        </div>
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <h3>Autenticação real</h3>
-          <p>Cadastro e login com e-mail e senha via Better Auth, com sessões
-             persistidas no banco. Google OAuth entra apenas configurando as chaves.</p>
-        </div>
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div>
-          <h3>Carrinho reativo</h3>
-          <p>Sheet lateral com aumentar, diminuir e remover itens. O subtotal se
-             recalcula na hora, com o cache invalidado pelo TanStack Query.</p>
-        </div>
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div>
-          <h3>Endereços de entrega</h3>
-          <p>Formulário validado com Zod e máscaras de CPF, celular e CEP. O endereço
-             escolhido fica vinculado ao carrinho.</p>
-        </div>
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
-          <h3>Checkout com Stripe</h3>
-          <p>Sessão de pagamento criada no servidor e o webhook
-             <code>checkout.session.completed</code> promovendo o pedido para pago.</p>
-        </div>
-        <div class="card">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></div>
-          <h3>Histórico de pedidos</h3>
-          <p>Todos os pedidos com status pendente, pago ou cancelado, itens comprados
-             e valores no momento da compra.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="fluxo">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-tag">Fluxo de compra</div>
-        <h2>Do catálogo ao pedido pago</h2>
-        <p>O pedido nasce dentro de uma transação: o carrinho é esvaziado e o pedido é
-           criado como <code>pending</code>. Só o webhook do Stripe o promove a <code>paid</code>.</p>
-      </div>
-      <div class="flow">
-        <div class="step">
-          <div class="n">01</div>
-          <h3>Carrinho</h3>
-          <p>Produto e quantidade escolhidos, persistidos por Server Action.</p>
-        </div>
-        <div class="step">
-          <div class="n">02</div>
-          <h3>Identificação</h3>
-          <p>Endereço de entrega cadastrado ou selecionado e vinculado ao carrinho.</p>
-        </div>
-        <div class="step">
-          <div class="n">03</div>
-          <h3>Confirmação</h3>
-          <p>Resumo revisado e pedido criado em transação, com o carrinho esvaziado.</p>
-        </div>
-        <div class="step">
-          <div class="n">04</div>
-          <h3>Pagamento</h3>
-          <p>O Stripe Checkout processa e o webhook marca o pedido como pago.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="stack" class="alt">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-tag">Stack</div>
-        <h2>O que move o projeto</h2>
-      </div>
-      <div class="stack">
-        <div class="row"><b>Next.js 15</b><span>App Router e Server Actions</span></div>
-        <div class="row"><b>React 19</b><span>Server e Client Components</span></div>
-        <div class="row"><b>TypeScript</b><span>Tipagem ponta a ponta</span></div>
-        <div class="row"><b>Drizzle ORM</b><span>Schema e queries tipadas</span></div>
-        <div class="row"><b>PostgreSQL</b><span>Banco relacional</span></div>
-        <div class="row"><b>Better Auth</b><span>Autenticação e sessões</span></div>
-        <div class="row"><b>Stripe</b><span>Checkout e webhooks</span></div>
-        <div class="row"><b>TanStack Query</b><span>Cache no cliente</span></div>
-        <div class="row"><b>Tailwind CSS 4</b><span>Estilos utilitários</span></div>
-        <div class="row"><b>shadcn/ui + Radix</b><span>Componentes acessíveis</span></div>
-        <div class="row"><b>React Hook Form</b><span>Formulários</span></div>
-        <div class="row"><b>Zod</b><span>Validação de schemas</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="rodar">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-tag">Como rodar</div>
-        <h2>Local em quatro comandos</h2>
-        <p>Precisa de Node.js 20+. Se você não tiver um PostgreSQL à mão, o projeto já
-           traz um banco local embutido — não é preciso Docker.</p>
-      </div>
-      <div class="code-wrap">
-        <button class="copy" id="copyBtn" type="button">Copiar</button>
-<pre id="code"><span class="c"># clone e instale</span>
+<section class="about">
+  <div class="inner">
+    <h2>Sobre o projeto</h2>
+    <p class="intro">
+      BEWEAR é um e-commerce de moda full stack construído com o App Router do Next.js 15.
+      Catálogo com variantes de cor, carrinho persistido, cadastro de endereço de entrega,
+      checkout no Stripe e histórico de pedidos — toda a escrita passa por Server Actions,
+      com PostgreSQL via Drizzle ORM e autenticação com Better Auth.
+    </p>
+    <div class="about-cols">
+      <div>
+        <h3>Rodando localmente</h3>
+        <pre><span class="c"># clone, instale e configure</span>
 git clone https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear.git
 cd Saas-ecomerce-bewear
-npm install
-cp .env.example .env
+npm install &amp;&amp; cp .env.example .env
 
-<span class="c"># 1) banco local — deixe rodando em outro terminal</span>
-npm run <span class="p">db:start</span>
+<span class="c"># banco local embutido — sem Docker</span>
+npm run db:start   <span class="c"># deixe rodando em outro terminal</span>
+npm run db:push &amp;&amp; npm run db:seed
 
-<span class="c"># 2) tabelas e catálogo</span>
-npm run <span class="p">db:push</span>
-npm run <span class="p">db:seed</span>
-
-<span class="c"># 3) aplicação em http://localhost:3000</span>
-npm run <span class="p">dev</span></pre>
+<span class="c"># http://localhost:3000</span>
+npm run dev</pre>
       </div>
-      <div class="note">
-        <span aria-hidden="true">💡</span>
-        <div>
-          <b>Já tem um Postgres?</b> Aponte a <code>DATABASE_URL</code> do
-          <code>.env</code> para ele (Neon, Supabase, Docker) e pule o
-          <code>npm&nbsp;run&nbsp;db:start</code>. O checkout só conclui com as chaves
-          do Stripe preenchidas — o restante do fluxo funciona sem elas.
+      <div>
+        <h3>Stack</h3>
+        <div class="chips">
+          <span class="chip">Next.js 15</span>
+          <span class="chip">React 19</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">Drizzle ORM</span>
+          <span class="chip">PostgreSQL</span>
+          <span class="chip">Better Auth</span>
+          <span class="chip">Stripe</span>
+          <span class="chip">TanStack Query</span>
+          <span class="chip">Tailwind CSS 4</span>
+          <span class="chip">shadcn/ui</span>
+          <span class="chip">React Hook Form</span>
+          <span class="chip">Zod</span>
+        </div>
+        <div class="links">
+          <a class="btn btn-light" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">Ver o código</a>
+          <a class="btn btn-outline btn-outline-light" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear#readme">Ler o README</a>
         </div>
       </div>
     </div>
-  </section>
+    <p class="fine">Projeto de estudo. As imagens de produto são apenas ilustrativas.</p>
+  </div>
+</section>
 
-</main>
+<div class="overlay" id="overlay"></div>
 
-<div class="wrap">
-  <footer>
-    <div>
-      <p>BEWEAR — e-commerce full stack com Next.js 15.</p>
-      <p class="disclaimer">Projeto de estudo. As imagens de produto são apenas ilustrativas.</p>
+<aside class="sheet" id="cartSheet" aria-hidden="true">
+  <div class="sheet-head">
+    <h2>Carrinho</h2>
+    <button class="sheet-close" data-close aria-label="Fechar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="cartBody"></div>
+  <div class="sheet-foot" id="cartFoot"></div>
+</aside>
+
+<aside class="sheet" id="menuSheet" aria-hidden="true">
+  <div class="sheet-head">
+    <h2>Menu</h2>
+    <button class="sheet-close" data-close aria-label="Fechar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="menu-row">
+      <h2>Olá. Faça seu login!</h2>
+      <a class="btn btn-outline btn-icon" href="#/authentication" data-close aria-label="Entrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+      </a>
     </div>
-    <a class="gh" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear →</a>
-  </footer>
-</div>
+  </div>
+</aside>
 
+<div class="toasts" id="toasts"></div>
+
+<script src="catalog.js"></script>
 <script>
-  document.getElementById("copyBtn").addEventListener("click", function () {
-    var btn = this;
-    navigator.clipboard.writeText(document.getElementById("code").innerText).then(function () {
-      btn.textContent = "Copiado!";
-      setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
-    }).catch(function () {
-      btn.textContent = "Falhou";
-      setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
+(function () {
+  "use strict";
+
+  var CATS = window.CATALOG || [];
+  var PRODUCTS = [];
+  var BY_VARIANT = {};
+
+  CATS.forEach(function (cat) {
+    cat.products.forEach(function (p) {
+      var prod = { name: p.name, slug: p.slug, description: p.description, variants: p.variants, category: cat };
+      PRODUCTS.push(prod);
+      p.variants.forEach(function (v) { BY_VARIANT[v.slug] = { product: prod, variant: v }; });
     });
   });
+
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  function money(cents) { return brl.format(cents / 100); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- carrinho ---------- */
+  var cart = [];
+  try {
+    var saved = localStorage.getItem("bewear-demo-cart");
+    if (saved) cart = JSON.parse(saved) || [];
+  } catch (e) { cart = []; }
+  cart = cart.filter(function (i) { return BY_VARIANT[i.slug]; });
+
+  function persist() {
+    try { localStorage.setItem("bewear-demo-cart", JSON.stringify(cart)); } catch (e) {}
+  }
+  function cartTotal() {
+    return cart.reduce(function (acc, i) { return acc + BY_VARIANT[i.slug].variant.price * i.qty; }, 0);
+  }
+  function cartQty() {
+    return cart.reduce(function (acc, i) { return acc + i.qty; }, 0);
+  }
+  function addToCart(slug, qty) {
+    var found = null;
+    for (var i = 0; i < cart.length; i++) if (cart[i].slug === slug) found = cart[i];
+    if (found) found.qty += qty; else cart.push({ slug: slug, qty: qty });
+    persist(); renderCart();
+  }
+
+  /* ---------- toasts ---------- */
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  function toast(msg) {
+    var box = document.getElementById("toasts");
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = CHECK + "<span>" + esc(msg) + "</span>";
+    box.appendChild(el);
+    setTimeout(function () {
+      el.className = "toast out";
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
+    }, 2600);
+  }
+
+  /* ---------- ícones ---------- */
+  var ICON_MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+  var ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>';
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
+
+  /* ---------- componentes ---------- */
+  function productCard(prod) {
+    var v = prod.variants[0];
+    if (!v) return "";
+    return '<a class="product" href="#/product/' + esc(v.slug) + '">' +
+      '<img class="thumb" loading="lazy" src="' + esc(v.image) + '" alt="' + esc(v.name) + '">' +
+      '<div class="meta">' +
+        '<p class="p-name truncate">' + esc(prod.name) + "</p>" +
+        '<p class="p-desc truncate">' + esc(prod.description) + "</p>" +
+        '<p class="p-price truncate">' + money(v.price) + "</p>" +
+      "</div></a>";
+  }
+
+  function productRail(title, list) {
+    return '<div class="stack6"><h3 class="list-title">' + esc(title) + "</h3>" +
+      '<div class="rail">' + list.map(productCard).join("") + "</div></div>";
+  }
+
+  /* ---------- views ---------- */
+  function viewHome() {
+    var newest = PRODUCTS.slice().reverse();
+    return '<div class="stack6 shell">' +
+      '<div class="px5"><img class="banner" src="banner-01.png" alt="Leve uma vida com estilo"></div>' +
+      productRail("Mais vendidos", PRODUCTS) +
+      '<div class="px5"><div class="categories"><div class="grid">' +
+        CATS.map(function (c) {
+          return '<a class="btn btn-white" href="#/category/' + esc(c.slug) + '">' + esc(c.name) + "</a>";
+        }).join("") +
+      "</div></div></div>" +
+      '<div class="px5"><img class="banner" src="banner-02.png" alt="Leve uma vida com estilo"></div>' +
+      productRail("Novos produtos", newest) +
+      "</div>";
+  }
+
+  function viewCategory(slug) {
+    var cat = null;
+    CATS.forEach(function (c) { if (c.slug === slug) cat = c; });
+    if (!cat) return viewNotFound();
+    var list = PRODUCTS.filter(function (p) { return p.category.slug === slug; });
+    return '<div class="stack6 shell px5">' +
+      '<h2 class="cat-title">' + esc(cat.name) + "</h2>" +
+      '<div class="cat-grid">' + list.map(productCard).join("") + "</div></div>";
+  }
+
+  function viewProduct(slug) {
+    var entry = BY_VARIANT[slug];
+    if (!entry) return viewNotFound();
+    var prod = entry.product, v = entry.variant;
+    var likely = PRODUCTS.filter(function (p) { return p.category.slug === prod.category.slug; });
+
+    return '<div class="stack6 shell">' +
+      '<div class="product-page">' +
+        '<img class="hero-img" src="' + esc(v.image) + '" alt="' + esc(v.name) + '">' +
+        '<div class="stack6">' +
+          '<div class="px5"><div class="variants">' +
+            prod.variants.map(function (o) {
+              return '<a class="' + (o.slug === v.slug ? "on" : "") + '" href="#/product/' + esc(o.slug) + '" title="' + esc(o.name) + '">' +
+                '<img loading="lazy" src="' + esc(o.image) + '" alt="' + esc(o.name) + '"></a>';
+            }).join("") +
+          "</div></div>" +
+          '<div class="px5">' +
+            '<h2 class="p-title">' + esc(prod.name) + "</h2>" +
+            '<h3 class="p-variant">' + esc(v.name) + "</h3>" +
+            '<h3 class="p-big-price">' + money(v.price) + "</h3>" +
+          "</div>" +
+          '<div class="px5"><div class="qty-block">' +
+            '<h3 class="qty-label">Quantidade</h3>' +
+            '<div class="stepper">' +
+              '<button class="btn btn-ghost btn-icon" data-qty="-1" aria-label="Diminuir">' + ICON_MINUS + "</button>" +
+              '<p id="qty">1</p>' +
+              '<button class="btn btn-ghost btn-icon" data-qty="1" aria-label="Aumentar">' + ICON_PLUS + "</button>" +
+            "</div>" +
+          "</div></div>" +
+          '<div class="px5 actions">' +
+            '<button class="btn btn-outline btn-lg btn-round" data-add="' + esc(v.slug) + '">Adicionar à sacola</button>' +
+            '<button class="btn btn-default btn-lg btn-round" data-buy="' + esc(v.slug) + '">Comprar agora</button>' +
+          "</div>" +
+          '<div class="px5"><p class="p-description">' + esc(prod.description) + "</p></div>" +
+        "</div>" +
+      "</div>" +
+      productRail("Talvez você goste", likely) +
+      "</div>";
+  }
+
+  function viewAuth() {
+    return '<div class="shell px5" style="padding-top:0;padding-bottom:1.25rem">' +
+      '<div class="tabs-list" role="tablist">' +
+        '<button role="tab" aria-selected="true" data-tab="in">Entrar</button>' +
+        '<button role="tab" aria-selected="false" data-tab="up">Criar conta</button>' +
+      "</div>" +
+      '<div style="margin-top:1.25rem">' +
+        '<div class="card" data-panel="in">' +
+          '<div><h2>Entrar</h2><p class="sub">Faça login para continuar.</p></div>' +
+          '<div class="field"><label>E-mail</label><input type="email" placeholder="seu@email.com"></div>' +
+          '<div class="field"><label>Senha</label><input type="password" placeholder="••••••••"></div>' +
+          '<button class="btn btn-default btn-round" style="width:100%" data-demo>Entrar</button>' +
+        "</div>" +
+        '<div class="card" data-panel="up" hidden>' +
+          '<div><h2>Criar conta</h2><p class="sub">Crie uma conta para continuar.</p></div>' +
+          '<div class="field"><label>Nome</label><input placeholder="Seu nome completo"></div>' +
+          '<div class="field"><label>E-mail</label><input type="email" placeholder="seu@email.com"></div>' +
+          '<div class="field"><label>Senha</label><input type="password" placeholder="••••••••"></div>' +
+          '<button class="btn btn-default btn-round" style="width:100%" data-demo>Criar conta</button>' +
+        "</div>" +
+      "</div></div>";
+  }
+
+  function viewNotFound() {
+    return '<div class="shell px5" style="padding:3rem 1.25rem;text-align:center">' +
+      '<h2 class="cat-title">Página não encontrada</h2>' +
+      '<p class="muted" style="margin-top:.5rem;font-size:.875rem">Volte para a <a href="#/" style="text-decoration:underline">página inicial</a>.</p></div>';
+  }
+
+  /* ---------- carrinho (sheet) ---------- */
+  function renderCart() {
+    var body = document.getElementById("cartBody");
+    var foot = document.getElementById("cartFoot");
+    var count = document.getElementById("cartCount");
+    var n = cartQty();
+
+    count.textContent = n;
+    count.hidden = n === 0;
+
+    if (!cart.length) {
+      body.innerHTML = '<p class="cart-empty">Seu carrinho está vazio.</p>';
+      foot.innerHTML = "";
+      return;
+    }
+
+    body.innerHTML = '<div class="cart-items">' + cart.map(function (item) {
+      var e = BY_VARIANT[item.slug], v = e.variant, p = e.product;
+      return '<div class="cart-item">' +
+        '<div class="left">' +
+          '<img src="' + esc(v.image) + '" alt="' + esc(v.name) + '">' +
+          '<div class="info">' +
+            '<p class="ci-name truncate">' + esc(p.name) + "</p>" +
+            '<p class="ci-variant truncate">' + esc(v.name) + "</p>" +
+            '<div class="mini-stepper">' +
+              '<button data-dec="' + esc(item.slug) + '" aria-label="Diminuir">' + ICON_MINUS + "</button>" +
+              '<span class="qty">' + item.qty + "</span>" +
+              '<button data-inc="' + esc(item.slug) + '" aria-label="Aumentar">' + ICON_PLUS + "</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="right">' +
+          '<button class="btn btn-outline btn-icon" data-del="' + esc(item.slug) + '" aria-label="Remover">' + ICON_TRASH + "</button>" +
+          '<p class="ci-price">' + money(v.price * item.qty) + "</p>" +
+        "</div></div>";
+    }).join("") + "</div>";
+
+    var total = money(cartTotal());
+    foot.innerHTML =
+      '<div class="sep"></div>' +
+      '<div class="totals-row"><p>Subtotal</p><p>' + total + "</p></div>" +
+      '<div class="sep"></div>' +
+      '<div class="totals-row"><p>Entrega</p><p>GRÁTIS</p></div>' +
+      '<div class="sep"></div>' +
+      '<div class="totals-row"><p>Total</p><p>' + total + "</p></div>" +
+      '<button class="btn btn-default btn-round" style="margin-top:.5rem" data-checkout>Finalizar compra</button>';
+  }
+
+  /* ---------- sheets ---------- */
+  var overlay = document.getElementById("overlay");
+  function openSheet(id) {
+    var s = document.getElementById(id);
+    s.classList.add("open");
+    s.setAttribute("aria-hidden", "false");
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheets() {
+    ["cartSheet", "menuSheet"].forEach(function (id) {
+      var s = document.getElementById(id);
+      s.classList.remove("open");
+      s.setAttribute("aria-hidden", "true");
+    });
+    overlay.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("cartBtn").addEventListener("click", function () { openSheet("cartSheet"); });
+  document.getElementById("menuBtn").addEventListener("click", function () { openSheet("menuSheet"); });
+  overlay.addEventListener("click", closeSheets);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheets(); });
+
+  /* ---------- eventos globais ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-close],[data-qty],[data-add],[data-buy],[data-inc],[data-dec],[data-del],[data-checkout],[data-tab],[data-demo]") : null;
+    if (!t) return;
+
+    if (t.hasAttribute("data-close")) { closeSheets(); return; }
+
+    if (t.hasAttribute("data-qty")) {
+      var el = document.getElementById("qty");
+      var next = parseInt(el.textContent, 10) + parseInt(t.getAttribute("data-qty"), 10);
+      el.textContent = next < 1 ? 1 : next;
+      return;
+    }
+
+    if (t.hasAttribute("data-add") || t.hasAttribute("data-buy")) {
+      var slug = t.getAttribute("data-add") || t.getAttribute("data-buy");
+      var qEl = document.getElementById("qty");
+      var q = qEl ? parseInt(qEl.textContent, 10) : 1;
+      addToCart(slug, q);
+      if (t.hasAttribute("data-buy")) { openSheet("cartSheet"); toast("Produto adicionado à sacola."); }
+      else toast("Produto adicionado à sacola.");
+      return;
+    }
+
+    if (t.hasAttribute("data-inc")) { addToCart(t.getAttribute("data-inc"), 1); toast("Quantidade do produto aumentada."); return; }
+
+    if (t.hasAttribute("data-dec")) {
+      var s = t.getAttribute("data-dec");
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i].slug === s) {
+          if (cart[i].qty === 1) cart.splice(i, 1); else cart[i].qty -= 1;
+          break;
+        }
+      }
+      persist(); renderCart(); toast("Quantidade do produto diminuida.");
+      return;
+    }
+
+    if (t.hasAttribute("data-del")) {
+      var d = t.getAttribute("data-del");
+      cart = cart.filter(function (i) { return i.slug !== d; });
+      persist(); renderCart(); toast("Produto removido do carrinho.");
+      return;
+    }
+
+    if (t.hasAttribute("data-checkout")) {
+      toast("Checkout com Stripe: rode o projeto localmente.");
+      return;
+    }
+
+    if (t.hasAttribute("data-tab")) {
+      var which = t.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach(function (b) {
+        b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === which));
+      });
+      document.querySelectorAll("[data-panel]").forEach(function (p) {
+        p.hidden = p.getAttribute("data-panel") !== which;
+      });
+      return;
+    }
+
+    if (t.hasAttribute("data-demo")) {
+      toast("Login real exige o servidor: rode o projeto localmente.");
+    }
+  });
+
+  /* ---------- router ---------- */
+  function render() {
+    var hash = location.hash.replace(/^#/, "") || "/";
+    var parts = hash.split("/").filter(Boolean);
+    var html;
+
+    if (parts[0] === "category" && parts[1]) html = viewCategory(decodeURIComponent(parts[1]));
+    else if (parts[0] === "product" && parts[1]) html = viewProduct(decodeURIComponent(parts[1]));
+    else if (parts[0] === "authentication") html = viewAuth();
+    else html = viewHome();
+
+    document.getElementById("view").innerHTML = html;
+    closeSheets();
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+  renderCart();
+})();
 </script>
 </body>
 </html>
