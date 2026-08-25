@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEWEAR — E-commerce full stack com Next.js 15</title>
+<meta name="description" content="Loja de moda full stack: catálogo com variantes, carrinho, endereços de entrega, checkout com Stripe e histórico de pedidos. Next.js 15, Drizzle ORM, Better Auth e Tailwind.">
+<meta property="og:title" content="BEWEAR — E-commerce full stack com Next.js 15">
+<meta property="og:description" content="Catálogo, carrinho, checkout com Stripe e pedidos. Next.js 15, Drizzle ORM, Better Auth e Tailwind CSS.">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --violet: #8b3dff;
+    --violet-deep: #6d21e0;
+    --violet-soft: #f4efff;
+    --ink: #0e0e13;
+    --body: #4b4b57;
+    --muted: #7a7a88;
+    --bg: #ffffff;
+    --surface: #fbfaff;
+    --line: #e9e6f2;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(14,14,19,.04), 0 12px 32px -12px rgba(14,14,19,.12);
+    --max: 1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --violet: #a476ff;
+      --violet-deep: #8b3dff;
+      --violet-soft: #1b1526;
+      --ink: #f6f5fa;
+      --body: #b6b4c4;
+      --muted: #8d8b9d;
+      --bg: #0b0a0f;
+      --surface: #121119;
+      --line: #262432;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+    }
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--body);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.025em; }
+  p { margin: 0; }
+  a { color: inherit; }
+  code, pre { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { font-size: .92em; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { height: 20px; width: auto; }
+  @media (prefers-color-scheme: dark) { .brand img { filter: invert(1); } }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 500; }
+  .nav-links a { text-decoration: none; color: var(--body); transition: color .15s; }
+  .nav-links a:hover { color: var(--violet); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 8px 20px -8px var(--violet); }
+  .btn-primary:hover { background: var(--violet-deep); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { background: var(--surface); border-color: var(--violet); color: var(--violet); }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+
+  .hero { position: relative; padding: 88px 0 64px; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -20% 0 auto 50%;
+    width: 900px; height: 640px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--violet) 20%, transparent), transparent 62%);
+    filter: blur(40px); pointer-events: none; z-index: 0;
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--violet-soft); color: var(--violet-deep);
+    border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
+  }
+  @media (prefers-color-scheme: dark) { .eyebrow { color: var(--violet); } }
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 68px); font-weight: 800;
+    margin: 22px 0 0; max-width: 15ch;
+  }
+  .hero h1 em { font-style: normal; color: var(--violet); }
+  .lead { font-size: clamp(16.5px, 2vw, 19px); margin-top: 20px; max-width: 56ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; }
+  .chip {
+    font-size: 12.5px; font-weight: 500; color: var(--body);
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 6px 13px; border-radius: 999px;
+  }
+
+  .showcase { padding: 24px 0 8px; }
+  .rail-outer { max-width: var(--max); margin: 0 auto; }
+  .rail { display: flex; gap: 16px; overflow-x: auto; padding: 8px 24px 20px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .shot {
+    flex: 0 0 auto; width: 190px; aspect-ratio: 1;
+    border-radius: 24px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  section { padding: 84px 0; }
+  .sec-head { max-width: 62ch; margin-bottom: 44px; }
+  .sec-tag { font-size: 13px; font-weight: 600; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; }
+  .sec-head h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; margin-top: 12px; }
+  .sec-head p { margin-top: 14px; font-size: 17px; }
+
+  .alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 26px;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--violet) 32%, var(--line)); }
+  .card .ico {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--violet-soft); color: var(--violet-deep);
+    display: grid; place-items: center; margin-bottom: 18px;
+  }
+  @media (prefers-color-scheme: dark) { .card .ico { color: var(--violet); } }
+  .card h3 { font-size: 17px; font-weight: 650; margin-bottom: 8px; }
+  .card p { font-size: 14.5px; }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 860px) { .flow { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
+  .step {
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px 20px;
+  }
+  .step .n {
+    font-family: "Geist Mono", monospace; font-size: 12px; font-weight: 500;
+    color: var(--violet); letter-spacing: .08em;
+  }
+  .step h3 { font-size: 15.5px; font-weight: 650; margin: 10px 0 6px; }
+  .step p { font-size: 13.5px; color: var(--muted); }
+
+  .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
+  @media (max-width: 720px) { .stack { grid-template-columns: 1fr; } }
+  .stack .row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 15px 0; border-bottom: 1px solid var(--line);
+  }
+  .stack .row b { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .stack .row span { font-size: 13.5px; color: var(--muted); text-align: right; }
+
+  .code-wrap { position: relative; }
+  pre {
+    margin: 0; background: #0e0e13; color: #e7e5ef;
+    border: 1px solid #22212c; border-radius: 16px;
+    padding: 24px; overflow-x: auto; font-size: 13.5px; line-height: 1.85;
+  }
+  pre .c { color: #7f7c93; }
+  pre .p { color: #b98cff; }
+  .copy {
+    position: absolute; top: 14px; right: 14px;
+    background: #22212c; color: #cfccdd; border: 1px solid #33313f;
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: background .15s;
+  }
+  .copy:hover { background: #33313f; }
+
+  .note {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--violet-soft); border: 1px solid color-mix(in srgb, var(--violet) 20%, transparent);
+    border-radius: 16px; padding: 18px 20px; margin-top: 24px; font-size: 14.5px;
+  }
+  .note b { color: var(--ink); }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 48px 0 56px;
+    display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
+  }
+  footer p { font-size: 13.5px; color: var(--muted); }
+  footer a.gh { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink); }
+  footer a.gh:hover { color: var(--violet); }
+  .disclaimer { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="logo.svg" alt="BEWEAR"></a>
+    <nav class="nav-links">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#fluxo">Fluxo</a>
+      <a href="#stack">Stack</a>
+      <a href="#rodar">Como rodar</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Projeto de estudo · Bootcamp full stack</span>
+      <h1>Leve uma vida com <em>estilo</em>.</h1>
+      <p class="lead">
+        BEWEAR é uma loja de moda completa — do catálogo com variantes de cor até o
+        pagamento confirmado por webhook. Construída com o App Router do Next.js 15,
+        Server Actions e PostgreSQL.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">Ver o código</a>
+        <a class="btn btn-ghost" href="#rodar">Rodar localmente</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Next.js 15</span>
+        <span class="chip">React 19</span>
+        <span class="chip">TypeScript</span>
+        <span class="chip">Drizzle ORM</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">Better Auth</span>
+        <span class="chip">Stripe</span>
+        <span class="chip">TanStack Query</span>
+        <span class="chip">Tailwind CSS 4</span>
+        <span class="chip">shadcn/ui</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="showcase">
+    <div class="rail-outer">
+      <div class="rail">
+        <div class="shot"><img loading="lazy" alt="Tênis" src="https://d4lgxe9bm8juw.cloudfront.net/products/Te%CC%82nis/1/85dc96b6_1cef_43ec_8cef_40e3938ac7cf.jpg"></div>
+        <div class="shot"><img loading="lazy" alt="Jaqueta" src="https://d4lgxe9bm8juw.cloudfront.net/products/Jaquetas+%26+Moletons/1/4e134ee9_ce18_4b32_a4ad_aa55026a38f9.jpg"></div>
+        <div class="shot"><img loading="lazy" alt="Camiseta" src="https://d4lgxe9bm8juw.cloudfront.net/products/Camisetas/1/a8a08dfb_a495_4c1b_9873_aa504cfe2fd7.webp"></div>
+        <div class="shot"><img loading="lazy" alt="Calça" src="https://d4lgxe9bm8juw.cloudfront.net/products/Calc%CC%A7as/2/e5b271dd_1696_4ff0_8cc9_649b45ef2c88.jpg"></div>
+        <div class="shot"><img loading="lazy" alt="Bermuda" src="https://d4lgxe9bm8juw.cloudfront.net/products/Bermuda+%26+Shorts/4/7a8d5bd9_0de8_4247_9374_aadce84042ea.jpg"></div>
+        <div class="shot"><img loading="lazy" alt="Tênis" src="https://d4lgxe9bm8juw.cloudfront.net/products/Te%CC%82nis/4/4bc9c840_d8af_411a_9b72_a3f51f6dd3da.jpg"></div>
+        <div class="shot"><img loading="lazy" alt="Acessório" src="https://d4lgxe9bm8juw.cloudfront.net/products/Acesso%CC%81rios/1/78f9fa3b_c793_472a_b183_e32495033da2.jpg"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="funcionalidades" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Funcionalidades</div>
+        <h2>Uma loja de ponta a ponta</h2>
+        <p>Cada etapa da jornada de compra está implementada — e o estado do carrinho
+           permanece sincronizado entre servidor e cliente o tempo todo.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+          <h3>Catálogo com variantes</h3>
+          <p>Produtos organizados por categoria, cada um com múltiplas variantes de cor
+             e troca instantânea na página do produto.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h3>Autenticação real</h3>
+          <p>Cadastro e login com e-mail e senha via Better Auth, com sessões
+             persistidas no banco. Google OAuth entra apenas configurando as chaves.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div>
+          <h3>Carrinho reativo</h3>
+          <p>Sheet lateral com aumentar, diminuir e remover itens. O subtotal se
+             recalcula na hora, com o cache invalidado pelo TanStack Query.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <h3>Endereços de entrega</h3>
+          <p>Formulário validado com Zod e máscaras de CPF, celular e CEP. O endereço
+             escolhido fica vinculado ao carrinho.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
+          <h3>Checkout com Stripe</h3>
+          <p>Sessão de pagamento criada no servidor e o webhook
+             <code>checkout.session.completed</code> promovendo o pedido para pago.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></div>
+          <h3>Histórico de pedidos</h3>
+          <p>Todos os pedidos com status pendente, pago ou cancelado, itens comprados
+             e valores no momento da compra.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fluxo">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Fluxo de compra</div>
+        <h2>Do catálogo ao pedido pago</h2>
+        <p>O pedido nasce dentro de uma transação: o carrinho é esvaziado e o pedido é
+           criado como <code>pending</code>. Só o webhook do Stripe o promove a <code>paid</code>.</p>
+      </div>
+      <div class="flow">
+        <div class="step">
+          <div class="n">01</div>
+          <h3>Carrinho</h3>
+          <p>Produto e quantidade escolhidos, persistidos por Server Action.</p>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <h3>Identificação</h3>
+          <p>Endereço de entrega cadastrado ou selecionado e vinculado ao carrinho.</p>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <h3>Confirmação</h3>
+          <p>Resumo revisado e pedido criado em transação, com o carrinho esvaziado.</p>
+        </div>
+        <div class="step">
+          <div class="n">04</div>
+          <h3>Pagamento</h3>
+          <p>O Stripe Checkout processa e o webhook marca o pedido como pago.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Stack</div>
+        <h2>O que move o projeto</h2>
+      </div>
+      <div class="stack">
+        <div class="row"><b>Next.js 15</b><span>App Router e Server Actions</span></div>
+        <div class="row"><b>React 19</b><span>Server e Client Components</span></div>
+        <div class="row"><b>TypeScript</b><span>Tipagem ponta a ponta</span></div>
+        <div class="row"><b>Drizzle ORM</b><span>Schema e queries tipadas</span></div>
+        <div class="row"><b>PostgreSQL</b><span>Banco relacional</span></div>
+        <div class="row"><b>Better Auth</b><span>Autenticação e sessões</span></div>
+        <div class="row"><b>Stripe</b><span>Checkout e webhooks</span></div>
+        <div class="row"><b>TanStack Query</b><span>Cache no cliente</span></div>
+        <div class="row"><b>Tailwind CSS 4</b><span>Estilos utilitários</span></div>
+        <div class="row"><b>shadcn/ui + Radix</b><span>Componentes acessíveis</span></div>
+        <div class="row"><b>React Hook Form</b><span>Formulários</span></div>
+        <div class="row"><b>Zod</b><span>Validação de schemas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rodar">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Como rodar</div>
+        <h2>Local em quatro comandos</h2>
+        <p>Precisa de Node.js 20+. Se você não tiver um PostgreSQL à mão, o projeto já
+           traz um banco local embutido — não é preciso Docker.</p>
+      </div>
+      <div class="code-wrap">
+        <button class="copy" id="copyBtn" type="button">Copiar</button>
+<pre id="code"><span class="c"># clone e instale</span>
+git clone https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear.git
+cd Saas-ecomerce-bewear
+npm install
+cp .env.example .env
+
+<span class="c"># 1) banco local — deixe rodando em outro terminal</span>
+npm run <span class="p">db:start</span>
+
+<span class="c"># 2) tabelas e catálogo</span>
+npm run <span class="p">db:push</span>
+npm run <span class="p">db:seed</span>
+
+<span class="c"># 3) aplicação em http://localhost:3000</span>
+npm run <span class="p">dev</span></pre>
+      </div>
+      <div class="note">
+        <span aria-hidden="true">💡</span>
+        <div>
+          <b>Já tem um Postgres?</b> Aponte a <code>DATABASE_URL</code> do
+          <code>.env</code> para ele (Neon, Supabase, Docker) e pule o
+          <code>npm&nbsp;run&nbsp;db:start</code>. O checkout só conclui com as chaves
+          do Stripe preenchidas — o restante do fluxo funciona sem elas.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <div>
+      <p>BEWEAR — e-commerce full stack com Next.js 15.</p>
+      <p class="disclaimer">Projeto de estudo. As imagens de produto são apenas ilustrativas.</p>
+    </div>
+    <a class="gh" href="https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear">github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear →</a>
+  </footer>
+</div>
+
+<script>
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var btn = this;
+    navigator.clipboard.writeText(document.getElementById("code").innerText).then(function () {
+      btn.textContent = "Copiado!";
+      setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
+    }).catch(function () {
+      btn.textContent = "Falhou";
+      setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
+    });
+  });
+</script>
+</body>
+</html>
