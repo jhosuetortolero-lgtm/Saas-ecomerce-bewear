@@ -26,7 +26,8 @@ BEWEAR é uma loja de roupas e acessórios construída com o **App Router** do N
 Toda a escrita de dados passa por **Server Actions** e o estado de servidor no cliente é
 gerenciado com **TanStack Query**, mantendo carrinho e endereços sempre sincronizados.
 
-> Projeto de estudo, desenvolvido durante um bootcamp full stack.
+> Projeto de estudo, desenvolvido durante o bootcamp full stack de
+> [Felipe Rocha](https://github.com/felipemotarocha). Veja os [créditos](#créditos).
 
 ## Funcionalidades
 
@@ -154,6 +155,24 @@ O app precisa de um servidor Node e de um PostgreSQL, então a
 [Vercel](https://vercel.com) (com Neon ou Supabase) é o caminho mais direto.
 Não esqueça de apontar o webhook do Stripe para `https://SEU-DOMINIO/api/stripe/webhook`
 e de preencher as variáveis de ambiente.
+
+## Créditos
+
+A aplicação foi construída acompanhando o bootcamp full stack de
+**[Felipe Rocha](https://github.com/felipemotarocha)**, autor da maior parte dos
+commits deste repositório — todo o núcleo do e-commerce (catálogo, carrinho,
+endereços, pedidos e a integração com o Stripe) vem do curso.
+
+Sobre essa base, este repositório recebeu:
+
+- correção de bugs no carrinho, nos pedidos e na navegação — entre eles um filtro
+  de carrinho que usava `&&` entre condições SQL, um redirect para uma rota
+  inexistente e uma dependência ausente que quebrava a página de pedidos
+- fallback para quando a `DATABASE_URL` não está configurada, sem abrir mão da
+  tipagem do schema
+- banco local embutido (PGlite) e os scripts `db:start`, `db:push`, `db:seed`,
+  para rodar o projeto sem depender de Docker ou de um Postgres na nuvem
+- esta documentação e a [página de apresentação](https://jhosuetortolero-lgtm.github.io/Saas-ecomerce-bewear/)
 
 ---
 
