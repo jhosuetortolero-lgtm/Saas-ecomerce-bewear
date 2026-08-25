@@ -1,6 +1,6 @@
 "use client";
 
-import { LogInIcon, LogOutIcon, MenuIcon } from "lucide-react";
+import { LogInIcon, LogOutIcon, MenuIcon, TruckIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -66,6 +66,16 @@ export const Header = () => {
                       <LogOutIcon />
                     </Button>
                   </div>
+                  <Button
+                    variant="ghost"
+                    className="mt-4 w-full justify-start"
+                    asChild
+                  >
+                    <Link href="/my-orders">
+                      <TruckIcon />
+                      Meus pedidos
+                    </Link>
+                  </Button>
                 </>
               ) : (
                 <div className="flex items-center justify-between">

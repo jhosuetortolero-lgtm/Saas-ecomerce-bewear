@@ -1,36 +1,162 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<h1 align="center">BEWEAR</h1>
 
-## Getting Started
+<p align="center">
+  E-commerce de moda full stack — catálogo, carrinho, endereços de entrega,
+  checkout com Stripe e histórico de pedidos.
+</p>
 
-First, run the development server:
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15.4-000000?style=flat-square&logo=next.js&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Drizzle-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="Stripe" src="https://img.shields.io/badge/Stripe-Checkout-635BFF?style=flat-square&logo=stripe&logoColor=white">
+  <img alt="Tailwind" src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+</p>
+
+<p align="center">
+  <a href="https://jhosuetortolero-lgtm.github.io/Saas-ecomerce-bewear/"><b>Ver a página do projeto</b></a>
+</p>
+
+---
+
+## Sobre
+
+BEWEAR é uma loja de roupas e acessórios construída com o **App Router** do Next.js 15.
+Toda a escrita de dados passa por **Server Actions** e o estado de servidor no cliente é
+gerenciado com **TanStack Query**, mantendo carrinho e endereços sempre sincronizados.
+
+> Projeto de estudo, desenvolvido durante um bootcamp full stack.
+
+## Funcionalidades
+
+| | |
+| --- | --- |
+| 🛍️ **Catálogo** | Produtos com múltiplas variantes (cor), navegação por categoria e troca de variante na página do produto |
+| 🔐 **Autenticação** | Cadastro e login com e-mail/senha via Better Auth, com sessão em banco. Google OAuth opcional |
+| 🛒 **Carrinho** | Sheet lateral com aumentar/diminuir quantidade, remover item e subtotal em tempo real |
+| 📍 **Entrega** | Cadastro de endereço com máscaras de CPF, celular e CEP; seleção do endereço vinculado ao carrinho |
+| 💳 **Checkout** | Sessão de pagamento no Stripe Checkout e webhook que confirma o pedido |
+| 📦 **Pedidos** | Histórico com status (pendente, pago, cancelado), itens e valores |
+
+## Stack
+
+- **[Next.js 15](https://nextjs.org)** (App Router, Server Actions) + **React 19**
+- **[TypeScript](https://www.typescriptlang.org)**
+- **[Drizzle ORM](https://orm.drizzle.team)** + **PostgreSQL**
+- **[Better Auth](https://better-auth.com)** — autenticação e sessões
+- **[Stripe](https://stripe.com)** — checkout e webhooks
+- **[TanStack Query](https://tanstack.com/query)** — cache e sincronização no cliente
+- **[Tailwind CSS 4](https://tailwindcss.com)** + **[shadcn/ui](https://ui.shadcn.com)**
+- **[React Hook Form](https://react-hook-form.com)** + **[Zod](https://zod.dev)** — formulários e validação
+
+## Rodando localmente
+
+Você precisa de **Node.js 20+** e de um **PostgreSQL**. Se não tiver um banco à mão,
+o projeto já vem com um Postgres local embutido (PGlite) — não precisa de Docker.
 
 ```bash
+git clone https://github.com/jhosuetortolero-lgtm/Saas-ecomerce-bewear.git
+cd Saas-ecomerce-bewear
+npm install
+
+cp .env.example .env        # ajuste as variáveis
+
+# 1) banco local — deixe rodando em um terminal separado
+npm run db:start
+
+# 2) cria as tabelas e popula o catálogo
+npm run db:push
+npm run db:seed
+
+# 3) a aplicação
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse **http://localhost:3000**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Já tem um Postgres?** (Neon, Supabase, Docker, local)
+> Aponte a `DATABASE_URL` do `.env` para ele e pule o `npm run db:start`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Testando o pagamento
 
-## Learn More
+O checkout só conclui com as chaves do Stripe preenchidas no `.env`. Para receber a
+confirmação de pagamento em desenvolvimento, escute o webhook:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Use o cartão de teste `4242 4242 4242 4242`, qualquer data futura e qualquer CVC.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Variáveis de ambiente
 
-## Deploy on Vercel
+| Variável | Obrigatória | Descrição |
+| --- | :---: | --- |
+| `DATABASE_URL` | ✅ | String de conexão do PostgreSQL |
+| `BETTER_AUTH_SECRET` | ✅ | Chave usada para assinar as sessões |
+| `BETTER_AUTH_URL` | ✅ | URL da aplicação (ex.: `http://localhost:3000`) |
+| `NEXT_PUBLIC_APP_URL` | ✅ | URL pública, usada nos redirects do Stripe |
+| `GOOGLE_CLIENT_ID` | — | Login com Google. Sem ela, só e-mail/senha |
+| `GOOGLE_CLIENT_SECRET` | — | Login com Google |
+| `STRIPE_SECRET_KEY` | — | Necessária para criar a sessão de checkout |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | — | Necessária para redirecionar ao checkout |
+| `STRIPE_WEBHOOK_SECRET` | — | Valida o webhook que marca o pedido como pago |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Script | Descrição |
+| --- | --- |
+| `npm run dev` | Sobe a aplicação em modo desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run start` | Sobe o build de produção |
+| `npm run db:start` | Sobe o Postgres local (PGlite) na porta 5433 |
+| `npm run db:push` | Aplica o schema do Drizzle no banco |
+| `npm run db:seed` | Popula categorias, produtos e variantes |
+| `npm run db:studio` | Abre o Drizzle Studio |
+| `npm run lint` | Roda o ESLint |
+
+## Estrutura
+
+```
+src/
+├── actions/       # Server Actions (carrinho, endereços, pedidos, checkout)
+├── app/           # Rotas do App Router
+│   ├── api/       # Handlers do Better Auth e webhook do Stripe
+│   ├── authentication/
+│   ├── cart/      # identificação → confirmação
+│   ├── category/[slug]/
+│   ├── checkout/
+│   ├── my-orders/
+│   └── product-variant/[slug]/
+├── components/
+│   ├── common/    # header, carrinho, listagem de produtos, footer
+│   └── ui/        # shadcn/ui
+├── db/            # schema e seed do Drizzle
+├── hooks/         # queries e mutations do TanStack Query
+├── lib/           # configuração do Better Auth
+└── providers/     # provider do React Query
+```
+
+## Fluxo de compra
+
+```
+Catálogo → Produto → Carrinho → Identificação → Confirmação → Stripe → Webhook → Pedido pago
+```
+
+O pedido é criado em uma **transação** antes de ir para o Stripe: o carrinho é
+esvaziado e o pedido nasce com status `pending`. O webhook
+`checkout.session.completed` é quem promove o pedido para `paid`.
+
+## Deploy
+
+O app precisa de um servidor Node e de um PostgreSQL, então a
+[Vercel](https://vercel.com) (com Neon ou Supabase) é o caminho mais direto.
+Não esqueça de apontar o webhook do Stripe para `https://SEU-DOMINIO/api/stripe/webhook`
+e de preencher as variáveis de ambiente.
+
+---
+
+<p align="center">
+  Projeto de estudo — as imagens de produto são apenas ilustrativas.
+</p>

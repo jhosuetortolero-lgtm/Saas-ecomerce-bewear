@@ -8,19 +8,18 @@ const databaseUrl = process.env.DATABASE_URL;
 
 export const hasDatabaseUrl = Boolean(databaseUrl);
 
-const missingDatabaseProxy = new Proxy(
-  {},
-  {
-    get() {
-      throw new Error(
-        "DATABASE_URL nao configurada. Preencha o arquivo .env.local antes de usar o banco.",
-      );
-    },
-  },
-) as ReturnType<typeof drizzle>;
+const connect = (url: string) => drizzle(url, { schema });
 
-export const db = hasDatabaseUrl
-  ? drizzle(databaseUrl!, {
-      schema,
-    })
-  : missingDatabaseProxy;
+// Sem DATABASE_URL o app ainda sobe: o erro so aparece quando o banco e realmente
+// usado, e com uma mensagem clara em vez de um "connection refused" cru.
+const missingDatabase = new Proxy({} as ReturnType<typeof connect>, {
+  get() {
+    throw new Error(
+      "DATABASE_URL nao configurada. Preencha o arquivo .env antes de usar o banco.",
+    );
+  },
+});
+
+export const db: ReturnType<typeof connect> = databaseUrl
+  ? connect(databaseUrl)
+  : missingDatabase;
